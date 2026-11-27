@@ -1,0 +1,223 @@
+/* ============================================================================
+ * ui-kit.css —— 全站公共 UI 基线（设计令牌 + 通用组件外观）
+ *
+ * 由来：站内自研插件的页面各自写样式，按钮、输入框、表格、卡片长得都不一样。
+ * 这里立一套最小基线，由 uifont 的 layout/html5.html 统一挂上，所有页面（含插件页）
+ * 自动获得一致的外观 —— 不再让每个页面各自重画。
+ *
+ * 三条硬规则（为了不把主题搞坏）：
+ *   1) 只定义令牌 + 覆盖「外观」（圆角 / 边框 / 阴影 / 过渡 / 悬停），不动布局尺寸
+ *      （padding、margin、字号保持主题原值，避免整站错位）；
+ *   2) 中性色一律用半透明灰 rgba(128,128,128,...)，浅色主题、深色主题下都成立；
+ *   3) 少数只在浅色下成立的规则显式限定 html[data-mantine-color-scheme="light"]。
+ *
+ * 字号不在这里管：整站字号由 uifont 的 --uifont-ui-size / --uifont-code-size 控制。
+ * ========================================================================== */
+
+:root {
+  /* 主色：沿用站点品牌蓝（与在线编程、导航页保持同一套） */
+  --ui-primary: #3d5afe;
+  --ui-primary-strong: #4d6bfe;
+  --ui-primary-soft: rgba(61, 90, 254, .10);
+  --ui-primary-line: rgba(61, 90, 254, .38);
+
+  /* 中性线 / 底纹：半透明灰，深浅主题通用 */
+  --ui-line: rgba(128, 128, 128, .22);
+  --ui-line-soft: rgba(128, 128, 128, .12);
+  --ui-tint: rgba(128, 128, 128, .06);
+  --ui-tint-strong: rgba(128, 128, 128, .12);
+
+  --ui-radius-lg: 12px;
+  --ui-radius: 8px;
+  --ui-radius-sm: 6px;
+  --ui-radius-pill: 999px;
+
+  --ui-shadow: 0 4px 18px rgba(31, 45, 92, .08);
+  --ui-shadow-hover: 0 10px 26px rgba(31, 45, 92, .14);
+
+  --ui-ease: cubic-bezier(.2, .7, .3, 1);
+  --ui-dur: .18s;
+}
+
+/* ------------------------------------------------------------------ 分区卡片 */
+html body .section {
+  border-radius: var(--ui-radius-lg);
+  border: 1px solid var(--ui-line-soft);
+}
+html[data-mantine-color-scheme="light"] .section {
+  box-shadow: var(--ui-shadow);
+}
+/* 移动端主题本来会把 section 的阴影去掉、并让它横向贴边，这里保持原样 */
+@media (max-width: 40em) {
+  .section { border-radius: 0; border-left: 0; border-right: 0; }
+}
+
+.section__title {
+  font-weight: 650;
+  letter-spacing: .01em;
+}
+html[data-mantine-color-scheme="light"] .section__title { color: #1f2d3d; }
+
+/* 分区头里的小工具按钮（.tool-button）做得更像按钮一点 */
+.section__tools .tool-button {
+  border-radius: var(--ui-radius-sm);
+  transition: color var(--ui-dur) var(--ui-ease), background-color var(--ui-dur) var(--ui-ease);
+}
+.section__tools .tool-button:hover { background: var(--ui-tint); }
+
+/* ------------------------------------------------------------------ 按钮 */
+/* 圆角统一：主题给 .rounded 写死 17.5px（胶囊），跟页面上 8~12px 的卡片、输入框对不上，
+   于是「主按钮是胶囊、次按钮是圆角矩形、卡片又是另一种圆角」三种风格同屏。
+   这里把所有按钮收成一套 8px，胶囊只在明确要药丸的地方（.ui-pill / .tag）保留。
+   关于优先级：主题那几条是 `.button:not(.codicon).rounded`（3 个类），单靠「本文件在主题之后加载」
+   并不稳（实测主按钮仍是 17.5px），所以下面统一加 `html body` 前缀，把「元素数」也压过去 —— 
+   优先级 (0,3,2) > (0,3,0)，纯靠权重取胜，不再依赖加载顺序。 */
+html body .button,
+html body .button.rounded,
+html body .button.rounded:not(.codicon) {
+  border-radius: var(--ui-radius);
+}
+html body .button {
+  transition: background-color var(--ui-dur) var(--ui-ease),
+              border-color var(--ui-dur) var(--ui-ease),
+              box-shadow var(--ui-dur) var(--ui-ease),
+              transform var(--ui-dur) var(--ui-ease);
+}
+html body .button:not(.inverse):hover { transform: translateY(-1px); }
+html body .button:not(.inverse):active { transform: translateY(0); }
+html body .button:focus-visible {
+  outline: 2px solid var(--ui-primary-line);
+  outline-offset: 2px;
+}
+
+/* 主按钮统一成品牌蓝。主题那几条同样是 3~4 个类：
+     .button:not(.codicon).primary{background:#5f9fd6}
+     .button:not(.codicon).primary:not(.disabled):hover{...}
+   所以这里也要凑够类数（:not(.codicon) / :not(.disabled)）才压得住。 */
+html body .button.primary:not(.codicon) {
+  background-color: var(--ui-primary);
+  border-color: var(--ui-primary);
+  color: #fff;
+}
+html body .button.primary:not(.codicon):not(.disabled):hover {
+  background-color: var(--ui-primary-strong);
+  border-color: var(--ui-primary-strong);
+  box-shadow: 0 6px 16px rgba(61, 90, 254, .28);
+}
+html body .button.primary:not(.codicon).disabled,
+html body .button.primary:not(.codicon):disabled {
+  background-color: var(--ui-primary);
+  border-color: var(--ui-primary);
+  opacity: .5;
+  box-shadow: none;
+  transform: none;
+}
+
+/* 普通按钮的悬停底色 */
+html[data-mantine-color-scheme="light"] body .button:not(.primary):not(.inverse):hover {
+  border-color: var(--ui-line);
+  background-color: var(--ui-tint);
+}
+
+/* ------------------------------------------------------------------ 表单控件 */
+html body .textbox, html body .select, html body textarea.textbox, html body input.textbox {
+  border-radius: var(--ui-radius);
+}
+html body .textbox:hover, html body .select:hover { border-color: var(--ui-line); }
+html body .textbox:focus, html body .select:focus, html body .textbox:focus-within {
+  border-color: var(--ui-primary);
+  outline-color: var(--ui-primary-line);
+}
+
+/* ------------------------------------------------------------------ 表格 */
+/* 通用数据表的行悬停/斑马纹，统一用半透明灰，深浅主题都好看 */
+.section__body table:not(.no-hover) tbody tr:hover,
+.data-table tbody tr:hover {
+  background-color: var(--ui-tint);
+}
+.section__body > .data-table,
+.section__table-container > .data-table { border-radius: var(--ui-radius); }
+.data-table th { white-space: nowrap; }
+
+/* ------------------------------------------------------------------ 标签 / 徽标 */
+.tag, .badge, .label {
+  border-radius: var(--ui-radius-pill);
+}
+
+/* ------------------------------------------------------------------ 空态 */
+/* 主题的「空空如也」组件：把图标和文字排得松一点、居中一点 */
+.nothing, .section__body .empty, .empty-state {
+  color: #98a2b3;
+}
+.nothing > .icon, .nothing i[class^="icon-"] {
+  opacity: .55;
+}
+
+/* ------------------------------------------------------------------ 链接 */
+.section__body a {
+  transition: color var(--ui-dur) var(--ui-ease);
+}
+
+/* ------------------------------------------------------------------ 滚动条（浅色下细一点，不抢视线） */
+html[data-mantine-color-scheme="light"] .section__body ::-webkit-scrollbar { width: 10px; height: 10px; }
+html[data-mantine-color-scheme="light"] .section__body ::-webkit-scrollbar-thumb {
+  background: rgba(128, 128, 128, .28);
+  border-radius: var(--ui-radius-pill);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+html[data-mantine-color-scheme="light"] .section__body ::-webkit-scrollbar-thumb:hover {
+  background: rgba(128, 128, 128, .45);
+  background-clip: content-box;
+}
+
+/* ------------------------------------------------------------------ 工具条（插件页常用的一套） */
+.ui-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px;
+}
+.ui-bar .textbox, .ui-bar .select { margin-bottom: 0; max-width: 220px; }
+.ui-bar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.ui-muted { color: #98a2b3; font-size: 12.5px; }
+
+/* 统一的「药丸」状态标记 */
+.ui-pill {
+  display: inline-block; padding: 1px 10px; border-radius: var(--ui-radius-pill);
+  font-size: 12px; line-height: 19px; background: var(--ui-tint); color: inherit;
+}
+.ui-pill--primary { background: var(--ui-primary-soft); color: var(--ui-primary); }
+.ui-pill--ok { background: rgba(23, 138, 76, .12); color: #178a4c; }
+.ui-pill--warn { background: rgba(230, 162, 60, .16); color: #b57614; }
+.ui-pill--danger { background: rgba(217, 83, 79, .14); color: #d9534f; }
+
+/* 统一的小标签（列表/卡片里的一行灰色说明） */
+.ui-sub { margin-top: 3px; font-size: 12px; color: #98a2b3; }
+
+/* 统一的空态盒子 */
+.ui-empty {
+  padding: 34px 12px; text-align: center; color: #98a2b3; font-size: 13.5px;
+}
+.ui-empty .big { display: block; font-size: 40px; line-height: 1.4; opacity: .7; }
+
+/* 统一的卡片网格（插件首页/列表页复用） */
+.ui-grid {
+  display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+.ui-card {
+  display: flex; flex-direction: column;
+  border: 1px solid var(--ui-line-soft); border-radius: var(--ui-radius-lg);
+  padding: 14px; text-decoration: none; color: inherit;
+  transition: transform var(--ui-dur) var(--ui-ease), box-shadow var(--ui-dur) var(--ui-ease),
+              border-color var(--ui-dur) var(--ui-ease);
+}
+.ui-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--ui-shadow-hover);
+  border-color: var(--ui-primary-line);
+}
+
+/* 统一的提示条 */
+.ui-note {
+  padding: 10px 14px; border-radius: var(--ui-radius); margin-bottom: 12px; font-size: 13px;
+  background: var(--ui-primary-soft); border: 1px solid var(--ui-primary-line);
+}
+.ui-note--warn { background: rgba(230, 162, 60, .12); border-color: rgba(230, 162, 60, .35); }

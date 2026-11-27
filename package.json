@@ -1,0 +1,9 @@
+{
+    "name": "uifont",
+    "version": "0.2.4",
+    "description": "界面基础：整站字号与代码字号（个人偏好里可调）+ 全站公共 UI 基线 ui-kit.css（设计令牌与通用组件外观，统一按钮/表单/表格/卡片/空态）",
+    "main": "index.ts",
+    "author": "Lingma",
+    "license": "AGPL-3.0",
+    "keywords": ["hydrooj", "addon", "font", "font-size", "ui", "accessibility"]
+}
